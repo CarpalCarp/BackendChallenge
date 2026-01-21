@@ -1,4 +1,9 @@
-// mongodb+srv://CarpalCarp:Lotro14Factorio!!@opiniion-cluster0.pyqjpmw.mongodb.net/?appName=Opiniion-Cluster0
+/*
+curl -X POST http://localhost:3000/opiniionTest \
+-H "Content-Type: application/json" \
+-d '{"locationId": "location123", "startDate": "6/1/2015", "endDate": "6/1/2027"}'
+*/
+
 import { MongoClient } from 'mongodb';
 import { dummyCustomers, dummyLocations, dummyCustomerLogs } from '../data/dummyData.js';
 
@@ -7,13 +12,15 @@ const client = new MongoClient(url);
 
 const dbName = 'Opiniion-Cluster0';
 
-export async function getCustomerLogs() {
+export async function getCustomerLogs(body) {
   try {
     await client.connect();
-    console.log('Connected successfully to server');
+    console.log('Connected successfully to the server');
     const db = client.db(dbName);
+
     // await initializeCollections(db)
-    const collection = db.collection('locations');
+
+    const collection = await db.collection('locations').find({}).toArray();
     console.log('collection: ', collection);
   }
   catch (err) {

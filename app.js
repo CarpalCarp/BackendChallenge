@@ -10,14 +10,11 @@ const httpServer = http.createServer(app);
 
 app.use(morgan('dev'));
 app.set('etag', false);
-
-app.get('/opiniionTest', (req, res) => {
-  getCustomerLogs();
-  res.send('Finished!')
-});
+app.use(express.json());
 
 app.post('/opiniionTest', (req, res) => {
-  res.send('Finished!')
+  getCustomerLogs(req.body);
+  res.send(req.body)
 });
 
 app.use(function notFoundHandler(req, res) {
