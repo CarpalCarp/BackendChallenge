@@ -1,15 +1,20 @@
 // mongodb+srv://CarpalCarp:Lotro14Factorio!!@opiniion-cluster0.pyqjpmw.mongodb.net/?appName=Opiniion-Cluster0
 import { MongoClient } from 'mongodb';
+import { dummyCustomers, dummyLocations, dummyCustomerLogs } from '../data/dummyData.js';
 
 const url = 'mongodb+srv://CarpalCarp:Lotro14Factorio!!@opiniion-cluster0.pyqjpmw.mongodb.net/?appName=Opiniion-Cluster0';
 const client = new MongoClient(url);
 
-const dbName = 'OpiniionAssessment';
+const dbName = 'Opiniion-Cluster0';
 
 export async function getCustomerLogs() {
   try {
     await client.connect();
     console.log('Connected successfully to server');
+    const db = client.db(dbName);
+    // await initializeCollections(db)
+    const collection = db.collection('locations');
+    console.log('collection: ', collection);
   }
   catch (err) {
     console.error(err)
@@ -18,4 +23,17 @@ export async function getCustomerLogs() {
     console.log('Closed connection');
     client.close();
   }
+}
+
+async function initializeCollections(db) {
+  const locations = db.collection('locations');
+  const customers = db.collection('customers');
+  const customerLogs = db.collection('customerLogs');
+
+  await locations.insertMany(dummyLocations);
+  console.log('Added locations collection');
+  await customers.insertMany(dummyCustomers);
+  console.log('Added customers collection');
+  await customerLogs.insertMany(dummyCustomerLogs);
+  console.log('Added customerLogs collection');
 }
