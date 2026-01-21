@@ -1,7 +1,7 @@
 /*
 curl -X POST http://localhost:3000/opiniionTest \
 -H "Content-Type: application/json" \
--d '{"locationId": "location123", "startDate": "6/1/2015", "endDate": "6/1/2027"}'
+-d '{"locationId": "locationId123", "startDate": "6/1/2015", "endDate": "6/1/2027"}'
 */
 
 import { MongoClient } from 'mongodb';
@@ -20,8 +20,33 @@ export async function getCustomerLogs(body) {
 
     // await initializeCollections(db)
 
-    const collection = await db.collection('locations').find({}).toArray();
-    console.log('collection: ', collection);
+    const list = await db.collection('customers').aggregate([
+      {
+        $match: {
+          locationId: body.locationId
+        }
+      },
+      {
+        $lookup: {
+          from: 'customerLogs',
+          localField: 'customerId',
+          foreignField: 'customerId',
+          as: 'logs'
+        }
+      },
+      {
+        $unwind: '$logs'
+      },
+      {
+        $project: {
+          locationId: 1,
+          customerId: 1,
+          date: "$logs.date",
+          text: "$logs.text",
+          _id: 0
+        }
+      }
+    ]).toArray();
   }
   catch (err) {
     console.error(err)
