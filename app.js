@@ -12,9 +12,9 @@ app.use(morgan('dev'));
 app.set('etag', false);
 app.use(express.json());
 
-app.post('/opiniionTest', (req, res) => {
-  getCustomerLogs(req.body);
-  res.send(req.body)
+app.post('/opiniionTest', async (req, res) => {
+  const customerLogs = await getCustomerLogs(req.body);
+  res.status(200).send(customerLogs);
 });
 
 app.use(function notFoundHandler(req, res) {

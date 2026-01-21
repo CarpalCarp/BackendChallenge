@@ -1,7 +1,5 @@
 /*
-curl -X POST http://localhost:3000/opiniionTest \
--H "Content-Type: application/json" \
--d '{"locationId": "locationId123", "startDate": "6/1/2015", "endDate": "6/1/2027"}'
+curl -X POST http://localhost:3000/opiniionTest \-H "Content-Type: application/json" \-d '{"locationId": "locationId123", "startDate": "6/1/2015", "endDate": "6/1/2027"}'
 */
 
 import { MongoClient } from 'mongodb';
@@ -47,6 +45,16 @@ export async function getCustomerLogs(body) {
         }
       }
     ]).toArray();
+
+    const customerLogs = list.filter((entry) => {
+      return isBetween(entry.date, body.startDate, body.endDate)
+    }).map((entry) => {
+      return {
+        customerLog: entry.text
+      }
+    });
+
+    return customerLogs;
   }
   catch (err) {
     console.error(err)
@@ -68,4 +76,9 @@ async function initializeCollections(db) {
   console.log('Added customers collection');
   await customerLogs.insertMany(dummyCustomerLogs);
   console.log('Added customerLogs collection');
+}
+
+function isBetween(givenDate, startDate, endDate) {
+  return new Date(givenDate).getTime() >= new Date(startDate).getTime() &&
+    new Date(givenDate).getTime() <= new Date(endDate).getTime();
 }
