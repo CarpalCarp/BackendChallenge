@@ -1,6 +1,7 @@
 import express from 'express'
 import http from 'http';
 import morgan from 'morgan';
+import { getCustomerLogs } from './src/opiniionTest.js';
 
 const BACKEND_PORT = 3000;
 
@@ -11,6 +12,7 @@ app.use(morgan('dev'));
 app.set('etag', false);
 
 app.get('/opiniionTest', (req, res) => {
+  getCustomerLogs();
   res.send('Finished!')
 });
 
